@@ -1,0 +1,1 @@
+export const NOTE_CATEGORIES = ['work', 'study', 'personal', 'other'] as const
