@@ -1,4 +1,4 @@
-import { NOTE_CATEGORIES } from '../constants/note'
+import { NOTE_CATEGORIES, NOTE_SORT_OPTIONS } from '../constants/note'
 
 export type NoteCategory = typeof NOTE_CATEGORIES[number]
 
@@ -23,4 +23,4 @@ export type CreateNoteInput = {
 
 export type UpdateNoteInput = Partial<CreateNoteInput>
 
-export type NoteSortOptions = 'latest' | 'oldest' | 'category' | 'modifiedAt'
+export type NoteSortOptions = typeof NOTE_SORT_OPTIONS[number]

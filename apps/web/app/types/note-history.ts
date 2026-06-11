@@ -6,6 +6,7 @@ export type NoteHistory = {
     noteId: string
     modifiedByUid: string
     modifiedByName: string
+    modifiedAt: string
     action: NoteHistoryAction
     summary?: string
     before: {
