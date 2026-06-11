@@ -1,5 +1,7 @@
-export type CurrentUser = {
-  uid: string,
-  displayName: string,
+export type UserProfile = {
+  uid: string
+  displayName: string
   email: string
-} | null
+}
+
+export type CurrentUser = UserProfile | null
