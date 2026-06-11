@@ -659,7 +659,14 @@ const _inlineRuntimeConfig = {
       }
     }
   },
-  "public": {}
+  "public": {
+    "firebaseApiKey": "AIzaSyAK96yILI1R04dp2EcGd2Vl4mx3KA67a54",
+    "firebaseAuthDomain": "noteeasyapp-c5d61.firebaseapp.com",
+    "firebaseProjectId": "noteeasyapp-c5d61",
+    "firebaseStorageBucket": "noteeasyapp-c5d61.firebasestorage.app",
+    "firebaseMessagingSenderId": "252158522841",
+    "firebaseAppId": "1:252158522841:web:89280341114a2472de15c8"
+  }
 };
 const envOptions = {
   prefix: "NITRO_",

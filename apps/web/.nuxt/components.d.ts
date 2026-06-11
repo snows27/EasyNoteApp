@@ -18,7 +18,7 @@ export const AppHeader: typeof import("../app/components/AppHeader.vue")['defaul
 export const NoteForm: typeof import("../app/components/NoteForm.vue")['default']
 export const NoteHistory: typeof import("../app/components/NoteHistory.vue")['default']
 export const NoteList: typeof import("../app/components/NoteList.vue")['default']
-export const Notetoolbar: typeof import("../app/components/Notetoolbar.vue")['default']
+export const NoteToolbar: typeof import("../app/components/NoteToolbar.vue")['default']
 export const NuxtWelcome: typeof import("../node_modules/nuxt/dist/app/components/welcome.vue")['default']
 export const NuxtLayout: typeof import("../node_modules/nuxt/dist/app/components/nuxt-layout")['default']
 export const NuxtErrorBoundary: typeof import("../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue")['default']
@@ -47,7 +47,7 @@ export const LazyAppHeader: LazyComponent<typeof import("../app/components/AppHe
 export const LazyNoteForm: LazyComponent<typeof import("../app/components/NoteForm.vue")['default']>
 export const LazyNoteHistory: LazyComponent<typeof import("../app/components/NoteHistory.vue")['default']>
 export const LazyNoteList: LazyComponent<typeof import("../app/components/NoteList.vue")['default']>
-export const LazyNotetoolbar: LazyComponent<typeof import("../app/components/Notetoolbar.vue")['default']>
+export const LazyNoteToolbar: LazyComponent<typeof import("../app/components/NoteToolbar.vue")['default']>
 export const LazyNuxtWelcome: LazyComponent<typeof import("../node_modules/nuxt/dist/app/components/welcome.vue")['default']>
 export const LazyNuxtLayout: LazyComponent<typeof import("../node_modules/nuxt/dist/app/components/nuxt-layout")['default']>
 export const LazyNuxtErrorBoundary: LazyComponent<typeof import("../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue")['default']>
