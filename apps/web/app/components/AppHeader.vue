@@ -12,6 +12,7 @@
       <v-btn
         v-if="isAuthenticated"
         color="primary"
+        :loading="authPending"
         variant="outlined"
         @click="emit('logout')"
       >
@@ -21,10 +22,11 @@
       <v-btn
         v-else
         color="primary"
+        :loading="authPending"
         variant="flat"
         @click="emit('login')"
       >
-        Login
+        Sign in with Google
       </v-btn>
     </div>
   </v-app-bar>
@@ -32,9 +34,11 @@
 
 <script setup lang="ts">
 withDefaults(defineProps<{
+  authPending?: boolean
   isAuthenticated: boolean
   currentUserName?: string | null
 }>(), {
+  authPending: false,
   currentUserName: null,
 })
 

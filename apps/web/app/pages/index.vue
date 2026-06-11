@@ -1,10 +1,19 @@
 <template>
   <v-container class="py-6" max-width="1200">
-    <AppHeader 
-    :is-authenticated="Boolean(currentUser)"
-    :current-user-name="currentUserName"
-    @login="handleLogin"
-    @logout="handleLogout"
+    <AppHeader
+      :auth-pending="authPending"
+      :is-authenticated="isAuthenticated"
+      :current-user-name="currentUserName"
+      @login="handleLogin"
+      @logout="handleLogout"
+    />
+
+    <v-alert
+      v-if="authError"
+      class="mt-4"
+      :text="authError"
+      type="error"
+      variant="tonal"
     />
 
     <v-row class="mt-4">
@@ -29,7 +38,7 @@
       <v-col cols="12" lg="8">
         <NoteList
           :notes="filteredNotes"
-          :loading="notesLoading"
+          :loading="notesLoading || !authReady"
           @view-history="handleViewHistory"
         />
       </v-col>
@@ -40,11 +49,21 @@
 <script setup lang="ts">
 import type { CreateNoteInput, Note, NoteCategory, NoteSortOptions } from '@/types/note'
 import { NOTE_CATEGORIES } from '@/constants/note'
+import { useAuth } from '@/composables/useAuth'
 import { useNoteDemoState } from '@/composables/useNoteDemoState'
-import type { CurrentUser } from '@/types/user'
 
-const currentUser = ref<CurrentUser>(null)
-const currentUserName = computed(() => currentUser.value?.displayName ?? null)
+const {
+  authError,
+  authPending,
+  authReady,
+  currentUser,
+  currentUserName,
+  initAuth,
+  isAuthenticated,
+  logout,
+  signInWithGoogle,
+} = useAuth()
+
 const { notes, historyEntries } = useNoteDemoState()
 const notesLoading = ref(false)
 const sortBy = ref<NoteSortOptions>('latest')
@@ -65,27 +84,23 @@ const filteredNotes = computed(() => {
   return byCategory.sort((left, right) => compareNotes(left, right, sortBy.value))
 })
 
-function handleLogin() {
-  currentUser.value = {
-    uid: 'user-1',
-    displayName: 'Alice',
-    email: 'alice@example.com',
-  }
+onMounted(() => {
+  initAuth()
+})
+
+async function handleLogin() {
+  await signInWithGoogle()
 }
 
-function handleLogout() {
-  currentUser.value = null
+async function handleLogout() {
+  await logout()
 }
 
 function handleCreateNote() {
-  if (!currentUser.value) {
-    handleLogin()
-  }
-
   const title = noteForm.value.title.trim()
   const content = noteForm.value.content.trim()
 
-  if (!title || !content || !currentUser.value) {
+  if (!authReady.value || !title || !content || !currentUser.value) {
     return
   }
 
