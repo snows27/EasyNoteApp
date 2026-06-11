@@ -1,6 +1,6 @@
 <template>
   <v-card rounded="lg" variant="tonal">
-    <v-card-title>Create Note</v-card-title>
+    <v-card-title>{{ isEditing ? 'Edit Note' : 'Create Note' }}</v-card-title>
     <v-card-text>
       <v-row>
         <v-col cols="12">
@@ -47,13 +47,20 @@
     </v-card-text>
 
     <v-card-actions class="px-4 pb-4">
+      <v-btn
+        v-if="isEditing"
+        variant="text"
+        @click="emit('cancel')"
+      >
+        Cancel
+      </v-btn>
       <v-spacer />
       <v-btn
         color="primary"
         :loading="submitting"
         @click="emit('submit')"
       >
-        Create Note
+        {{ isEditing ? 'Save Changes' : 'Create Note' }}
       </v-btn>
     </v-card-actions>
   </v-card>
@@ -64,11 +71,13 @@ import { NOTE_CATEGORIES } from '@/constants/note'
 import type { CreateNoteInput, NoteCategory } from '@/types/note'
 
 const props = defineProps<{
+  isEditing: boolean
   modelValue: CreateNoteInput
   submitting: boolean
 }>()
 
 const emit = defineEmits<{
+  cancel: []
   'update:modelValue': [value: CreateNoteInput]
   submit: []
 }>()

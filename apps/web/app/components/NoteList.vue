@@ -58,6 +58,15 @@
             </td>
             <td class="text-right">
               <v-btn
+                v-if="note.createdByUid === currentUserUid"
+                color="secondary"
+                size="small"
+                variant="text"
+                @click="emit('edit-note', note.id)"
+              >
+                Edit
+              </v-btn>
+              <v-btn
                 color="primary"
                 size="small"
                 variant="text"
@@ -77,11 +86,13 @@
 import type { Note } from '@/types/note'
 
 defineProps<{
+  currentUserUid: string | null
   notes: Note[]
   loading: boolean
 }>()
 
 const emit = defineEmits<{
+  'edit-note': [noteId: string]
   'view-history': [noteId: string]
 }>()
 
