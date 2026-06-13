@@ -124,7 +124,8 @@ declare global {
   const useLocale: typeof import('vuetify').useLocale
   const useMask: typeof import('vuetify').useMask
   const useModel: typeof import('vue').useModel
-  const useNoteDemoState: typeof import('../../app/composables/useNoteDemoState').useNoteDemoState
+  const useNoteHistory: typeof import('../../app/composables/useNoteHistory').useNoteHistory
+  const useNotes: typeof import('../../app/composables/useNotes').useNotes
   const useNuxtApp: typeof import('../../node_modules/nuxt/dist/app/nuxt').useNuxtApp
   const useNuxtData: typeof import('../../node_modules/nuxt/dist/app/composables/asyncData').useNuxtData
   const useNuxtDevTools: typeof import('../../node_modules/@nuxt/devtools/dist/runtime/use-nuxt-devtools').useNuxtDevTools
@@ -337,7 +338,8 @@ declare module 'vue' {
     readonly useLocale: UnwrapRef<typeof import('vuetify')['useLocale']>
     readonly useMask: UnwrapRef<typeof import('vuetify')['useMask']>
     readonly useModel: UnwrapRef<typeof import('vue')['useModel']>
-    readonly useNoteDemoState: UnwrapRef<typeof import('../../app/composables/useNoteDemoState')['useNoteDemoState']>
+    readonly useNoteHistory: UnwrapRef<typeof import('../../app/composables/useNoteHistory')['useNoteHistory']>
+    readonly useNotes: UnwrapRef<typeof import('../../app/composables/useNotes')['useNotes']>
     readonly useNuxtApp: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/nuxt')['useNuxtApp']>
     readonly useNuxtData: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/asyncData')['useNuxtData']>
     readonly useNuxtDevTools: UnwrapRef<typeof import('../../node_modules/@nuxt/devtools/dist/runtime/use-nuxt-devtools')['useNuxtDevTools']>
