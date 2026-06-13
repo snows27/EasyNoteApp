@@ -23,6 +23,7 @@
         <thead>
           <tr>
             <th>Title</th>
+            <th>Content</th>
             <th>Category</th>
             <th>Created By</th>
             <th>Created At</th>
@@ -36,6 +37,8 @@
           <tr v-for="note in notes" :key="note.id">
             <td>
               <div class="font-weight-medium">{{ note.title }}</div>
+            </td>
+            <td>
               <div class="text-body-2 text-medium-emphasis">{{ note.content }}</div>
             </td>
             <td>
