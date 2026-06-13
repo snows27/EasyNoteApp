@@ -79,6 +79,31 @@
         </tbody>
       </v-table>
     </v-card-text>
+
+    <v-card-actions class="justify-space-between px-4 pb-4">
+      <div class="text-body-2 text-medium-emphasis">
+        Page {{ currentPage }}
+      </div>
+
+      <div class="d-flex ga-2">
+        <v-btn
+          :disabled="!hasPreviousPage || loading"
+          variant="text"
+          @click="emit('previous-page')"
+        >
+          Previous
+        </v-btn>
+
+        <v-btn
+          :disabled="!hasNextPage || loading"
+          color="primary"
+          variant="text"
+          @click="emit('next-page')"
+        >
+          Next
+        </v-btn>
+      </div>
+    </v-card-actions>
   </v-card>
 </template>
 
@@ -86,13 +111,18 @@
 import type { Note } from '@/types/note'
 
 defineProps<{
+  currentPage: number
   currentUserUid: string | null
+  hasNextPage: boolean
+  hasPreviousPage: boolean
   notes: Note[]
   loading: boolean
 }>()
 
 const emit = defineEmits<{
   'edit-note': [noteId: string]
+  'next-page': []
+  'previous-page': []
   'view-history': [noteId: string]
 }>()
 

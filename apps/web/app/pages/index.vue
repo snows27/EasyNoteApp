@@ -16,29 +16,56 @@
       variant="tonal"
     />
 
+    <v-alert
+      v-if="actionError"
+      class="mt-4"
+      :text="actionError"
+      type="warning"
+      variant="tonal"
+    />
+
+    <v-alert
+      v-if="notesError"
+      class="mt-4"
+      :text="notesError"
+      type="error"
+      variant="tonal"
+    />
+
     <v-row class="mt-4">
       <v-col cols="12">
         <NoteToolbar
           :sort-by="sortBy"
           :selected-category="selectedCategory"
+          :selected-tag="selectedTag"
           @update:sort-by="handleSortChange"
           @update:selected-category="handleCategoryChange"
+          @update:selected-tag="handleTagChange"
         />
       </v-col>
 
       <v-col cols="12" lg="4">
         <NoteForm
+          :is-editing="isEditing"
           :model-value="noteForm"
           :submitting="submitting"
+          @cancel="handleCancelEdit"
           @update:model-value="handleNoteFormChange"
-          @submit="handleCreateNote"
+          @submit="handleSubmitNote"
         />
       </v-col>
 
       <v-col cols="12" lg="8">
         <NoteList
-          :notes="filteredNotes"
+          :current-page="currentPage"
+          :current-user-uid="currentUser?.uid ?? null"
+          :has-next-page="hasNextPage"
+          :has-previous-page="hasPreviousPage"
+          :notes="notes"
           :loading="notesLoading || !authReady"
+          @edit-note="handleEditNote"
+          @next-page="handleNextPage"
+          @previous-page="handlePreviousPage"
           @view-history="handleViewHistory"
         />
       </v-col>
@@ -50,7 +77,7 @@
 import type { CreateNoteInput, Note, NoteCategory, NoteSortOptions } from '@/types/note'
 import { NOTE_CATEGORIES } from '@/constants/note'
 import { useAuth } from '@/composables/useAuth'
-import { useNoteDemoState } from '@/composables/useNoteDemoState'
+import { useNotes } from '@/composables/useNotes'
 
 const {
   authError,
@@ -64,120 +91,195 @@ const {
   signInWithGoogle,
 } = useAuth()
 
-const { notes, historyEntries } = useNoteDemoState()
-const notesLoading = ref(false)
+const {
+  createNote,
+  clearNotesError,
+  currentPage,
+  goToNextPage,
+  goToPreviousPage,
+  hasNextPage,
+  hasPreviousPage,
+  initNotes,
+  notes,
+  notesError,
+  notesLoading,
+  updateNote,
+  updateNotesQuery,
+} = useNotes()
 const sortBy = ref<NoteSortOptions>('latest')
 const selectedCategory = ref<NoteCategory | 'all'>('all')
+const selectedTag = ref('')
 const noteForm = ref<CreateNoteInput>({
   title: '',
   content: '',
   category: 'other',
   tags: [],
 })
+const editingNoteId = ref<string | null>(null)
 const submitting = ref(false)
+const actionError = ref<string | null>(null)
 
-const filteredNotes = computed(() => {
-  const byCategory = selectedCategory.value === 'all'
-    ? [...notes.value]
-    : notes.value.filter((note) => note.category === selectedCategory.value)
-
-  return byCategory.sort((left, right) => compareNotes(left, right, sortBy.value))
-})
+const isEditing = computed(() => editingNoteId.value !== null)
 
 onMounted(() => {
   initAuth()
+  initNotes(sortBy.value, selectedCategory.value, selectedTag.value)
 })
 
 async function handleLogin() {
+  actionError.value = null
+  clearNotesError()
   await signInWithGoogle()
 }
 
 async function handleLogout() {
+  actionError.value = null
+  clearNotesError()
   await logout()
 }
 
-function handleCreateNote() {
+async function handleSubmitNote() {
+  if (isEditing.value) {
+    await handleUpdateNote()
+    return
+  }
+
+  await handleCreateNote()
+}
+
+async function handleCreateNote() {
   const title = noteForm.value.title.trim()
   const content = noteForm.value.content.trim()
 
-  if (!authReady.value || !title || !content || !currentUser.value) {
+  actionError.value = null
+
+  if (!title || !content) {
+    return
+  }
+
+  if (!authReady.value) {
+    return
+  }
+
+  if (!currentUser.value) {
+    actionError.value = 'Please login to create note'
     return
   }
 
   submitting.value = true
 
-  const timestamp = new Date().toISOString()
-  const newNote: Note = {
-    id: `note-${Date.now()}`,
-    title,
-    content,
-    category: noteForm.value.category,
-    tags: [...noteForm.value.tags],
-    createdByUid: currentUser.value.uid,
-    createdByName: currentUser.value.displayName,
-    createdAt: timestamp,
-    modifiedAt: timestamp,
+  try {
+    await createNote(noteForm.value, currentUser.value)
+    resetNoteForm()
+  } catch (error) {
+    actionError.value = mapNoteActionError(error, 'create')
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function handleUpdateNote() {
+  const title = noteForm.value.title.trim()
+  const content = noteForm.value.content.trim()
+  const noteId = editingNoteId.value
+
+  actionError.value = null
+
+  if (!title || !content || !noteId) {
+    return
   }
 
-  notes.value = [newNote, ...notes.value]
-  historyEntries.value = [
-    {
-      id: `history-${Date.now()}`,
-      noteId: newNote.id,
-      modifiedByUid: currentUser.value.uid,
-      modifiedByName: currentUser.value.displayName,
-      modifiedAt: timestamp,
-      action: 'created',
-      summary: 'Created note',
-      before: {
-        title: null,
-        content: null,
-        category: null,
-        tags: null,
-      },
-      after: {
-        title: newNote.title,
-        content: newNote.content,
-        category: newNote.category,
-        tags: [...newNote.tags],
-      },
-    },
-    ...historyEntries.value,
-  ]
+  if (!authReady.value) {
+    return
+  }
 
+  if (!currentUser.value) {
+    actionError.value = 'Please login to edit note'
+    return
+  }
+
+  const existingNote = notes.value.find((note) => note.id === noteId)
+
+  if (!existingNote) {
+    return
+  }
+
+  submitting.value = true
+
+  try {
+    await updateNote(existingNote, noteForm.value, currentUser.value)
+    resetNoteForm()
+  } catch (error) {
+    actionError.value = mapNoteActionError(error, 'edit')
+  } finally {
+    submitting.value = false
+  }
+}
+
+function handleEditNote(noteId: string) {
+  const note = notes.value.find((entry) => entry.id === noteId)
+
+  if (!note) {
+    return
+  }
+
+  editingNoteId.value = note.id
+  noteForm.value = {
+    title: note.title,
+    content: note.content,
+    category: note.category,
+    tags: [...note.tags],
+  }
+}
+
+function handleCancelEdit() {
+  actionError.value = null
+  resetNoteForm()
+}
+
+function handleViewHistory(noteId: string) {
+  navigateTo(`/history/${noteId}`)
+}
+async function handleSortChange(value: NoteSortOptions) {
+  sortBy.value = value
+  await updateNotesQuery(sortBy.value, selectedCategory.value, selectedTag.value)
+}
+async function handleCategoryChange(value: NoteCategory | 'all') {
+  selectedCategory.value = value
+  await updateNotesQuery(sortBy.value, selectedCategory.value, selectedTag.value)
+}
+async function handleTagChange(value: string) {
+  selectedTag.value = value
+  await updateNotesQuery(sortBy.value, selectedCategory.value, selectedTag.value)
+}
+function handleNoteFormChange(value: CreateNoteInput) {
+  actionError.value = null
+  noteForm.value = value
+}
+
+async function handleNextPage() {
+  await goToNextPage()
+}
+
+async function handlePreviousPage() {
+  await goToPreviousPage()
+}
+
+function resetNoteForm() {
+  editingNoteId.value = null
   noteForm.value = {
     title: '',
     content: '',
     category: NOTE_CATEGORIES[0],
     tags: [],
   }
-
-  submitting.value = false
 }
 
-function handleViewHistory(noteId: string) {
-  navigateTo(`/history/${noteId}`)
-}
-function handleSortChange(value: NoteSortOptions) {
-  sortBy.value = value
-}
-function handleCategoryChange(value: NoteCategory | 'all') {
-  selectedCategory.value = value
-}
-function handleNoteFormChange(value: CreateNoteInput) {
-  noteForm.value = value
-}
-
-function compareNotes(left: Note, right: Note, mode: NoteSortOptions) {
-  switch (mode) {
-    case 'latest':
-      return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
-    case 'oldest':
-      return new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime()
-    case 'category':
-      return left.category.localeCompare(right.category)
-    case 'modifiedAt':
-      return new Date(right.modifiedAt).getTime() - new Date(left.modifiedAt).getTime()
+function mapNoteActionError(error: unknown, mode: 'create' | 'edit') {
+  if (error instanceof Error && error.message.includes('Missing or insufficient permissions')) {
+    return mode === 'create' ? 'Please login to create note' : 'You can only edit your own note'
   }
+
+  return error instanceof Error ? error.message : `Failed to ${mode} note`
 }
 </script>

@@ -2,7 +2,7 @@
   <v-card class="mb-4" rounded="lg" variant="tonal">
     <v-card-text>
       <v-row>
-        <v-col cols="12" md="6">
+        <v-col cols="12" md="4">
           <v-select
             label="Sort notes"
             :items="sortOptionItems"
@@ -14,7 +14,7 @@
           />
         </v-col>
 
-        <v-col cols="12" md="6">
+        <v-col cols="12" md="4">
           <v-select
             label="Filter by category"
             :items="categoryItems"
@@ -23,6 +23,17 @@
             :model-value="selectedCategory"
             variant="outlined"
             @update:model-value="onCategoryChange"
+          />
+        </v-col>
+
+        <v-col cols="12" md="4">
+          <v-text-field
+            clearable
+            label="Filter by tag"
+            :model-value="selectedTag"
+            placeholder="firebase"
+            variant="outlined"
+            @update:model-value="onTagChange"
           />
         </v-col>
       </v-row>
@@ -39,11 +50,13 @@ type NoteToolbarCategory = NoteCategory | 'all'
 defineProps<{
   sortBy: NoteSortOptions
   selectedCategory: NoteToolbarCategory
+  selectedTag: string
 }>()
 
 const emit = defineEmits<{
   'update:sortBy': [value: NoteSortOptions]
   'update:selectedCategory': [value: NoteToolbarCategory]
+  'update:selectedTag': [value: string]
 }>()
 
 const sortOptionItems = NOTE_SORT_OPTIONS.map((value) => ({
@@ -73,6 +86,10 @@ function onCategoryChange(value: NoteToolbarCategory | null) {
   }
 
   emit('update:selectedCategory', value)
+}
+
+function onTagChange(value: string | null) {
+  emit('update:selectedTag', (value ?? '').trim())
 }
 
 function formatSortOptionLabel(value: NoteSortOptions) {

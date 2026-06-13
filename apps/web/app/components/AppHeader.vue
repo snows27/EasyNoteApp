@@ -1,12 +1,12 @@
 <template>
   <v-app-bar class="px-2" flat>
     <v-app-bar-title class="font-weight-bold">
-      Note Easy
+      EasyNoteApp
     </v-app-bar-title>
 
     <div class="d-flex align-center ga-3">
       <span class="text-body-2 text-medium-emphasis">
-        {{ isAuthenticated ? `Signed in as ${currentUserName}` : 'Guest mode' }}
+        {{ isAuthenticated ? `Signed in as ${currentUserName}` : 'Guest' }}
       </span>
 
       <v-btn

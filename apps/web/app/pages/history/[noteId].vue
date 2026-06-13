@@ -15,44 +15,46 @@
       {{ pageDescription }}
     </p>
 
+    <v-alert
+      v-if="historyError"
+      class="mb-6"
+      :text="historyError"
+      type="error"
+      variant="tonal"
+    />
+
     <NoteHistory
-      :items="pagedHistory"
+      :has-next-page="hasNextPage"
+      :has-previous-page="hasPreviousPage"
+      :items="historyEntries"
       :loading="historyLoading"
-      :page="page"
+      :page="currentPage"
       :page-size="HISTORY_PAGE_SIZE"
-      :total-items="noteHistory.length"
-      @update:page="handlePageChange"
+      :total-items="historyEntries.length"
+      @next-page="handleNextPage"
+      @previous-page="handlePreviousPage"
     />
   </v-container>
 </template>
 
 <script setup lang="ts">
 import { HISTORY_PAGE_SIZE } from '@/constants/note'
-import { useNoteDemoState } from '@/composables/useNoteDemoState'
+import { useNoteHistory } from '@/composables/useNoteHistory'
 
 const route = useRoute()
-const { notes, historyEntries } = useNoteDemoState()
-
-const historyLoading = ref(false)
-const page = ref(1)
+const {
+  currentPage,
+  goToNextPage,
+  goToPreviousPage,
+  hasNextPage,
+  hasPreviousPage,
+  historyEntries,
+  historyError,
+  historyLoading,
+  loadNoteHistory,
+  note,
+} = useNoteHistory()
 const noteId = computed(() => String(route.params.noteId))
-
-const note = computed(() => {
-  return notes.value.find((entry) => entry.id === noteId.value) ?? null
-})
-
-const noteHistory = computed(() => {
-  return historyEntries.value
-    .filter((entry) => entry.noteId === noteId.value)
-    .sort((left, right) => new Date(right.modifiedAt).getTime() - new Date(left.modifiedAt).getTime())
-})
-
-const pagedHistory = computed(() => {
-  const start = (page.value - 1) * HISTORY_PAGE_SIZE
-  const end = start + HISTORY_PAGE_SIZE
-
-  return noteHistory.value.slice(start, end)
-})
 
 const pageTitle = computed(() => {
   return note.value ? note.value.title : 'Unknown note'
@@ -67,10 +69,18 @@ const pageDescription = computed(() => {
 })
 
 watch(noteId, () => {
-  page.value = 1
+  loadNoteHistory(noteId.value)
 })
 
-function handlePageChange(value: number) {
-  page.value = value
+onMounted(() => {
+  loadNoteHistory(noteId.value)
+})
+
+async function handleNextPage() {
+  await goToNextPage()
+}
+
+async function handlePreviousPage() {
+  await goToPreviousPage()
 }
 </script>

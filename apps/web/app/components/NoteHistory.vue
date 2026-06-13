@@ -48,15 +48,27 @@
 
     <v-card-actions class="justify-space-between px-4 pb-4">
       <div class="text-body-2 text-medium-emphasis">
-        Page {{ page }} of {{ totalPages }}
+        Page {{ page }}
       </div>
 
-      <v-pagination
-        :length="totalPages"
-        :model-value="page"
-        rounded="circle"
-        @update:model-value="emit('update:page', $event)"
-      />
+      <div class="d-flex ga-2">
+        <v-btn
+          :disabled="!hasPreviousPage || loading"
+          variant="text"
+          @click="emit('previous-page')"
+        >
+          Previous
+        </v-btn>
+
+        <v-btn
+          :disabled="!hasNextPage || loading"
+          color="primary"
+          variant="text"
+          @click="emit('next-page')"
+        >
+          Next
+        </v-btn>
+      </div>
     </v-card-actions>
   </v-card>
 </template>
@@ -65,6 +77,8 @@
 import type { NoteHistory } from '@/types/note-history'
 
 const props = defineProps<{
+  hasNextPage: boolean
+  hasPreviousPage: boolean
   items: NoteHistory[]
   loading: boolean
   page: number
@@ -73,12 +87,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'update:page': [value: number]
+  'next-page': []
+  'previous-page': []
 }>()
-
-const totalPages = computed(() => {
-  return Math.max(1, Math.ceil(props.totalItems / props.pageSize))
-})
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString('en-US', {
